@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Reseller{% endblock %}
+{% block content %}
+<form method="POST">
+   <br>
+  <section class="container content-section" id="shopper-details">
+    <h1 style="color: black; font-size: 36px; text-align: center;">user: Voucher History</h1>
+  </section>
+   <br>
+    <input
+        type="hidden"
+        class="form-control"
+        id="userid"
+        name="userid"
+        value="{{ user.id | default('') }}"
+    />
+<br>
+{% if data is defined and data['vouchers'] %}
+  <table class="table table-striped table-bordered">
+    <thead>
+      <tr>
+        <th>Date Sold</th>
+        <th>ID</th>
+        <th>Duration</th>
+        <th>Increment</th>
+        <th>Restriction</th>
+        <th>Sold To (MSISDN)</th>
+        <th>PIN</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for voucher in data['vouchers'] %}
+        <tr>
+          <td>{{ voucher.date_sold }}</td>
+          <td>{{ voucher.id }}</td>
+          <td>{{ voucher.duration }}</td>
+          <td>{{ voucher.increment }}</td>
+          <td>{{ voucher.restriction }}</td>
+          <td>{{ voucher.soldto_msisdn }}</td>
+          
+        <td>
+        <span id="pin-{{ voucher.id }}">•••••••</span>
+        <button 
+            type="button" 
+            class="btn btn-primary"
+            data-id="{{ voucher.id }}" 
+            data-pin="{{ voucher.pin }}" 
+            onclick="revealPin(this)">
+            Show
+        </button>
+        </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No voucher data available.</p>
+{% endif %}
+<script>
+function revealPin(button) {
+  const pin = button.getAttribute("data-pin");
+  const id = button.getAttribute("data-id");
+  const pinSpan = document.getElementById(`pin-${id}`);
+
+  if (pinSpan) {
+    // Show actual PIN
+    pinSpan.textContent = pin;
+
+    // Hide the button while PIN is visible
+    button.style.display = "none";
+
+    // Auto-hide the PIN and show the button again after 5 seconds
+    setTimeout(() => {
+      pinSpan.textContent = "•••••••";
+      button.style.display = "inline";
+    }, 5000);
+  }
+}
+</script>
+</form>
+{% endblock %}

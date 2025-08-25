@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Tenant{% endblock %}
+{% block content %}
+<form method="POST">
+   <br>
+  <section class="container content-section" id="shopper-details">
+    <h1 style="color: black; font-size: 36px; text-align: center;">Tenant: Account</h1>
+  </section>
+   <br>
+    <input
+        type="hidden"
+        class="form-control"
+        id="tenantid"
+        name="tenantid"
+        value="{{ user.id | default('') }}"
+    />
+<br>
+    {% if data is defined %}
+    <div style="text-align: center;">
+        <table border="1" cellpadding="5" cellspacing="0" style="margin: auto; min-width: 360px;">
+            <thead>
+                <th colspan="2" style="text-align: center;">Current Balance</th>
+                <!-- <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr> -->
+            </thead>
+            <tbody>
+                {% for key in ["balance", "next_paymentdate"] %}
+                    <tr>
+                        <td style="width: 207px;">
+                            {% if key == "balance" %}
+                                Balance Due
+                            {% elif key == "next_paymentdate" %}
+                                Due Date
+                            {% else %}
+                                {{ key }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if key == "balance" %}
+                                {% set balance = data[key] %}
+                                <span class="{{ 'text-danger' if balance < 0 else 'text-success' }}">
+                                    R{{ "%.2f"|format(balance) }}
+                                </span>
+                            {% elif key == "next_paymentdate" %}
+                                {% set balance = data.get("balance", 0) %}
+                                {{ "-" if balance >= 0 else (data[key] if data[key] is not none else "N/A") }}
+                            {% else %}
+                                {{ data[key] if data[key] is not none else "N/A" }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <br>
+    <div style="text-align: center;">
+        <table border="1" cellpadding="5" cellspacing="0" style="margin: auto; min-width: 360px;">
+            <thead>
+                <th colspan="2" style="text-align: center;"> Next Month's Rent</th>
+                <!-- <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr> -->
+            </thead>
+            <tbody>
+
+                    <tr>
+                        <td style="width: 207px;">
+                            Unprocessed
+                        </td>
+                        <td>
+                            {% if transactions is defined %}
+                            <span class="{{ 'text-danger' if transactions.total_unprocessed_amount > 0 else 'text-success' }}">
+                            R{{ "%.2f"|format((transactions.total_unprocessed_amount or 0)) }}
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+              
+            </tbody>
+        </table>
+    </div>
+    <br>
+    <div style="text-align: center;">
+        <table border="1" cellpadding="5" cellspacing="0" style="margin: auto; min-width: 360px;">
+            <thead>
+                <th colspan="2" style="text-align: center;">Tenant Details</th>
+                <!-- <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr> -->
+            </thead>
+            <tbody>
+                {% for key in ["id", "firstname", "lastname", "msisdn_1", "msisdn_2", "deposit"] %}
+                    <tr>
+                        <td>
+                            {% if key == "msisdn_1" %}
+                                Phone Number 1
+                            {% elif key == "msisdn_2" %}
+                                Phone Number 2
+                            {% elif key == "id" %}
+                                Tenant ID
+                            {% elif key == "deposit" %}
+                                Deposit Held
+                            {% else %}
+                                {{ key }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if key == "deposit" %}
+                            <span style="color: blue;">
+                                R{{ "%.2f"|format(data[key]) if data[key] is not none else "N/A" }}
+                            </span>
+                            {% else %}
+                                {{ data[key] if data[key] is not none else "N/A" }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+  <section class="container content-section" id="shopping-transactions">
+    <div style="display: flex; justify-content: center; margin-top: 1rem;">
+    <div class="button-group">
+        <button 
+        type="button" 
+        id="history-btn" 
+        class="btn btn-sm btn-success btn-wide"
+        style="width: 150px; height: 40px;">
+        Payment History
+      </button>
+      </div>
+    </div>
+  </section>
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    document.getElementById('tenantid').value = "{{ data.id }}";
+  });
+
+document.getElementById('history-btn')?.addEventListener('click', function() {
+
+  const tenantId = document.getElementById('tenantid').value;
+  window.location.href = "{{ url_for('tenant_rentpayments.tenant_rentpayments') }}" + "?tenant_id=" + encodeURIComponent(tenantId);
+      // Show overlay and message before submit
+      document.getElementById('processing-message').style.display = 'block';
+      document.getElementById('form-overlay').style.display = 'block';
+});
+</script>
+</form>
+{% endblock %}

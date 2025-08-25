@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<form method="GET">
+  <!-- Slideshow -->
+  <div class="slideshow-container">
+    <br><br>
+    <div class="mySlides fade">
+      <div class="numbertext">1 / 2</div>
+      <img src="{{ url_for('static', filename='moyapp_primary.png') }}" class="slide-image">
+      <div class="text"></div>
+    </div>
+
+    <div class="mySlides fade">
+      <div class="numbertext">2 / 2</div>
+      <img src="{{ url_for('static', filename='moyapp_primary.png') }}" class="slide-image">
+      <div class="text"></div>
+    </div>
+
+    <!-- Navigation buttons -->
+    <a class="prev" onclick="plusSlides(-1)">❮</a>
+    <a class="next" onclick="plusSlides(1)">❯</a>
+  </div>
+
+  <!-- Dots -->
+  <div class="dots-container">
+    <span class="dot" onclick="currentSlide(1)"></span> 
+    <span class="dot" onclick="currentSlide(2)"></span> 
+  </div>
+ <br>
+  <!-- Welcome Text -->
+  <section class="container content-section mt-4">
+    <h5><strong>Welcome to MoyaApp NextGen!</strong></h5>
+  </section>
+
+  <section class="container content-section">
+    <p>MoyaApp Blurb.</p>
+  </section>
+</form>
+
+<!-- Slideshow script with autoplay -->
+<script>
+  let slideIndex = 1;
+  let autoSlideTimer;
+
+  function plusSlides(n) {
+    showSlides(slideIndex += n);
+    resetAutoPlay();
+  }
+
+  function currentSlide(n) {
+    showSlides(slideIndex = n);
+    resetAutoPlay();
+  }
+
+  function showSlides(n) {
+    const slides = document.getElementsByClassName("mySlides");
+    const dots = document.getElementsByClassName("dot");
+
+    if (n > slides.length) { slideIndex = 1; }
+    if (n < 1) { slideIndex = slides.length; }
+
+    for (let i = 0; i < slides.length; i++) {
+      slides[i].style.display = "none";  
+    }
+    for (let i = 0; i < dots.length; i++) {
+      dots[i].classList.remove("active");
+    }
+
+    slides[slideIndex - 1].style.display = "block";  
+    dots[slideIndex - 1].classList.add("active");
+  }
+
+  function autoPlaySlides() {
+    plusSlides(1);
+  }
+
+  function resetAutoPlay() {
+    clearInterval(autoSlideTimer);
+    autoSlideTimer = setInterval(autoPlaySlides, 5000); // 5 seconds
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    showSlides(slideIndex);
+    autoSlideTimer = setInterval(autoPlaySlides, 5000);
+  });
+</script>
+{% endblock %}

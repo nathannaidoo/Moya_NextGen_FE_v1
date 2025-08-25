@@ -1,0 +1,92 @@
+{% extends "base.html" %} {% block title %}Login{% endblock %} 
+{% block content%}
+<form method="POST" id="user-login">
+
+
+   <br>
+  <section class="container content-section" id="shopper-details">
+    <h1 style="color: black; font-size: 36px; text-align: center;">Login</h1>
+  </section>
+   <br>
+
+<div style="width: 300px; margin: 0 auto;">
+  <div class="form-group">
+    <label for="email">Work Email</label>
+    <input
+      type="text"
+      class="form-control"
+      id="email"
+      name="email"
+      placeholder="Enter email address"
+      value="{{ email | default('') }}"
+    />
+  </div>
+
+  <div class="form-group">
+    <label for="password">Password</label>
+    <input
+      type="password"
+      class="form-control"
+      id="password"
+      name="password"
+      placeholder="Please enter password"
+    />
+
+
+  <br />
+
+  <button
+    type="submit"
+    name="action"
+    value="email"
+    class="btn btn-secondary"
+    id="sendemailBtn"
+    {% if disable_send_sms %} disabled {% endif %}
+    style="width: 100%;"
+  >
+    Email Password
+  </button>
+  
+  <button
+    type="submit"
+    name="action"
+    value="login"
+    class="btn btn-primary"
+    id="loginBtn"
+    style="width: 100%; margin-top: 8px;"
+  >
+    Login
+  </button>
+</div>
+
+{% block javascript %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const processingMsg = document.getElementById('processing-message');
+    const overlay = document.getElementById('form-overlay');
+    const form = document.getElementById('user-login');
+
+    form.addEventListener('submit', function() {
+      // Show overlay and processing message
+      overlay.style.display = 'block';
+      processingMsg.style.display = 'block';
+    });
+
+    const emailInput = document.getElementById("email");
+
+    sendemailBtn.addEventListener("click", function(event) {
+      const emailaddress = emailInput.value.trim();
+      const emailRegex = /^[^\s@]+@moya\.app$/;
+
+      if (!emailRegex.test(emailaddress)) {
+        event.preventDefault(); // stop form submission
+        alert("Please enter a valid email address.");
+      }
+    });
+  });
+  
+</script>
+
+{% endblock %}
+</form>
+{% endblock %}

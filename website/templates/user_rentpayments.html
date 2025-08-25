@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Admin{% endblock %}
+{% block content %}
+<form method="POST">
+   <br>
+  <section class="container content-section" id="shopper-details">
+    <h1 style="color: black; font-size: 36px; text-align: center;">user: Payment History</h1>
+  </section>
+   <br>
+    <input
+        type="hidden"
+        class="form-control"
+        id="userid"
+        name="userid"
+        value="{{ user.id | default('') }}"
+    />
+
+ <br>
+<div class="card graph1">
+  {% if data is defined %}
+ <h5>{{ data['firstname'] | default('N/A') }} {{ data['lastname'] | default('N/A') }}</h5>
+   {% endif %}
+  <canvas id="userRentChart"></canvas>
+</div>
+
+  <section class="container content-section" id="shopping-transactions">
+    <div style="display: flex; justify-content: center; margin-top: 1rem;">
+    <div class="button-group">
+      <button 
+        type="button" 
+        id="close-btn" 
+        class="btn btn-sm btn-danger btn-wide"
+        style="width: 80px; height: 40px;">
+        Close
+      </button>
+      </div>
+    </div>
+  </section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    document.getElementById('userid').value = "{{ data.id }}";
+  });  
+  const rentLabels = JSON.parse('{{ rent_labels | tojson | safe }}');
+  const rentValues = JSON.parse('{{ rent_values | tojson | safe }}');
+
+new Chart(document.getElementById('userRentChart'), {
+    type: 'bar',
+    data: {
+        labels: rentLabels,
+        datasets: [{
+            label: 'Rent Payments (ZAR)',
+            data: rentValues,
+            backgroundColor: 'rgba(75, 192, 192, 0.7)',
+            borderColor: 'rgba(75, 192, 192, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            x: {
+                title: { display: true, text: 'Processed Date' }
+            },
+            y: {
+                beginAtZero: true,
+                title: { display: true, text: 'Amount (ZAR)' }
+            }
+        }
+    }
+});
+</script>
+<script>
+  document.getElementById('close-btn')?.addEventListener('click', function() {
+  const userId = document.getElementById('userid').value;
+  window.location.href = "{{ url_for('user_home.user_home') }}";
+      // Show overlay and message before submit
+      document.getElementById('processing-message').style.display = 'block';
+      document.getElementById('form-overlay').style.display = 'block';
+  });
+</script>
+
+{% endblock %}
